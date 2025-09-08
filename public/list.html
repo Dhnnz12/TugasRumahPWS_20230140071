@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Data</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset dan Pengaturan Dasar */
+        :root {
+            --primary-color: #007BFF;
+            --primary-hover-color: #0056b3;
+            --light-grey: #f4f7f6;
+            --dark-grey: #333;
+            --border-color: #e9ecef; /* Warna border yang lebih lembut */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-grey);
+            color: var(--dark-grey);
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Container Utama (Kartu) */
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 20px auto;
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Judul */
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Tombol "Kembali" */
+        .back-link {
+            display: inline-block;
+            padding: 10px 20px;
+            margin-bottom: 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .back-link:hover {
+            background-color: var(--primary-hover-color);
+            transform: translateY(-2px);
+        }
+        
+        /* Wrapper untuk membuat tabel responsif */
+        .table-wrapper {
+            overflow-x: auto; /* Tambah scrollbar horizontal jika tabel terlalu lebar */
+        }
+
+        /* Tabel Utama */
+        table {
+            width: 100%;
+            border-collapse: collapse; /* Hapus jarak antar border */
+            margin-top: 0;
+        }
+
+        /* Sel Header (th) dan Sel Data (td) */
+        th, td {
+            padding: 15px;
+            text-align: left;
+            vertical-align: middle; /* Konten di tengah secara vertikal */
+        }
+
+        /* Header Tabel */
+        thead th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark-grey);
+            text-transform: uppercase;
+            font-size: 14px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        /* Baris di Body Tabel */
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+        }
+
+        /* Hapus border di baris terakhir */
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        /* Efek hover pada baris tabel */
+        tbody tr:hover {
+            background-color: #f1f3f5;
+        }
+
+        /* Pesan saat tidak ada data */
+        td[colspan="5"] {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        /* Gambar dalam tabel */
+        img {
+            max-width: 80px; /* Sedikit lebih kecil agar rapi */
+            height: auto;
+            display: block;
+            border-radius: 8px; /* Sudut membulat */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Pesan Loading */
+        #loadingMessage {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Daftar Data Tersimpan</h2>
+        <a href="index.html" class="back-link">Kembali ke Form</a>
+        
+        <div class="table-wrapper">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama</th>
+                        <th>Tinggi Badan</th>
+                        <th>Tanggal</th>
+                        <th>Gambar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+
+        <p id="loadingMessage">Memuat data...</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const tableBody = document.getElementById('dataTable').querySelector('tbody');
+            const loadingMessage = document.getElementById('loadingMessage');
+            const table = document.getElementById('dataTable');
+
+            try {
+                const response = await fetch('http://localhost:3000/api/records');
+                const records = await response.json();
+
+                // Sembunyikan pesan loading dan tampilkan tabel
+                loadingMessage.style.display = 'none';
+                table.style.display = 'table';
+
+                if (records.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5">Belum ada data yang tersimpan.</td></tr>';
+                } else {
+                    records.forEach(record => {
+                        const row = document.createElement('tr');
+                        // Format tanggal ke format Indonesia (DD/MM/YYYY)
+                        const formattedDate = new Date(record.tanggal).toLocaleDateString('id-ID', {
+                            day: '2-digit', month: '2-digit', year: 'numeric'
+                        });
+                        row.innerHTML = `
+                            <td>${record.id}</td>
+                            <td>${record.nama}</td>
+                            <td>${record.tinggi_badan} cm</td>
+                            <td>${formattedDate}</td>
+                            <td><img src="http://localhost:3000/${record.gambar}" alt="Gambar ${record.nama}"></td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                loadingMessage.textContent = 'Gagal memuat data dari server. Pastikan server API berjalan.';
+                loadingMessage.style.color = '#dc3545'; // Warna merah untuk error
+            }
+        });
+    </script>
+</body>
+</html>

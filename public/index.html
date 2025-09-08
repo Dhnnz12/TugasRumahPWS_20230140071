@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Input Data</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset dan Pengaturan Dasar */
+        :root {
+            --primary-color: #007BFF;
+            --primary-hover-color: #0056b3;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --light-grey: #f4f7f6;
+            --dark-grey: #333;
+            --medium-grey: #555;
+            --border-color: #ddd;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-grey);
+            color: var(--dark-grey);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Container Utama (Kartu Form) */
+        .container {
+            max-width: 500px;
+            width: 100%;
+            margin: auto;
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Judul Form */
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--dark-grey);
+            font-weight: 600;
+        }
+
+        /* Wrapper untuk setiap input field */
+        form div {
+            margin-bottom: 20px;
+        }
+
+        /* Label */
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--medium-grey);
+        }
+
+        /* Styling untuk semua jenis input */
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px 15px;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        /* Efek saat input dipilih (focus) */
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+        }
+
+        /* Styling untuk input file secara khusus */
+        input[type="file"]::file-selector-button {
+            padding: 10px 15px;
+            margin-right: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background-color: var(--primary-hover-color);
+        }
+
+        /* Tombol Submit */
+        button {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover-color);
+            transform: translateY(-2px); /* Efek sedikit terangkat saat hover */
+        }
+
+        /* Pesan Notifikasi (Success/Error) */
+        #message {
+            padding: 12px;
+            margin-top: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            display: none; /* Disembunyikan secara default */
+        }
+        
+        /* Tampilkan pesan jika ada isinya */
+        #message:not(:empty) {
+            display: block;
+        }
+
+        /* Style untuk pesan (akan diatur oleh JS) */
+        #message[style*="color: green"] {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        #message[style*="color: red"] {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        /* Link "Lihat Data" */
+        .container a {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .container a:hover {
+            text-decoration: underline;
+            color: var(--primary-hover-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Form Input Data</h2>
+        <form id="dataForm">
+            <div>
+                <label for="nama">Nama:</label>
+                <input type="text" id="nama" name="nama" required>
+            </div>
+            <div>
+                <label for="tinggi_badan">Tinggi Badan (cm):</label>
+                <input type="number" id="tinggi_badan" name="tinggi_badan" required>
+            </div>
+            <div>
+                <label for="tanggal">Tanggal:</label>
+                <input type="date" id="tanggal" name="tanggal" required>
+            </div>
+            <div>
+                <label for="gambar">Gambar:</label>
+                <input type="file" id="gambar" name="gambar" accept="image/*" required>
+            </div>
+            <button type="submit">Kirim Data</button>
+        </form>
+        <p id="message"></p>
+        <a href="list.html">Lihat Data Tersimpan</a>
+    </div>
+
+    <script>
+        document.getElementById('dataForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const messageEl = document.getElementById('message');
+
+            try {
+                const response = await fetch('http://localhost:3000/api/records', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    messageEl.textContent = result.message;
+                    messageEl.style.color = 'green'; // JS tetap mengatur warna dasar
+                    form.reset();
+                } else {
+                    messageEl.textContent = 'Error: ' + result.message;
+                    messageEl.style.color = 'red'; // JS tetap mengatur warna dasar
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                messageEl.textContent = 'Koneksi ke server gagal.';
+                messageEl.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>
